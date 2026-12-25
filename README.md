@@ -30,7 +30,6 @@ streamlit run ui/app.py
 
 ## Known limitations
 
-- The prediction code currently reads a fixed file, `test_scan/scan.mhd`, instead of the file you upload in the interface. Fix this before relying on the uploaded scan.
 - The model is a small network trained on a limited set of data. Its probabilities have not been validated for clinical use.
 - Nodule detection is threshold-based, not a trained detector.
 

@@ -32,14 +32,15 @@ def detect_nodules(volume):
     return clean_mask
 
 
-def predict(_):
+def predict(scan_path):
+    """
+    Run risk prediction on a CT scan.
 
-    # --- resolve scan path FIRST ---
-    base_dir = Path(__file__).resolve().parents[1]
-    scan_path = base_dir / "test_scan" / "scan.mhd"
-
-    print("Loading scan from:", scan_path)
-    print("Exists:", scan_path.exists())
+    scan_path: path to an .mhd file. Its .raw/.zraw data file must sit in
+    the same folder, because the .mhd header points to it.
+    Returns (prob, risk, volume, nodule_mask).
+    """
+    scan_path = Path(scan_path)
 
     if not scan_path.exists():
         raise FileNotFoundError(f"Scan not found: {scan_path}")

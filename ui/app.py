@@ -1,3 +1,6 @@
+import tempfile
+from pathlib import Path
+
 import streamlit as st
 import plotly.graph_objects as go
 import numpy as np
@@ -6,11 +9,31 @@ from scipy import ndimage
 from scipy.ndimage import gaussian_filter, binary_closing, binary_opening, label
 st.set_page_config(page_title="Lung CT Analysis", layout="wide")
 st.title("🫁 Lung Nodule 3D Risk Prediction")
-uploaded_file = st.file_uploader("Upload CT scan (.mhd)", type=["mhd"])
-if uploaded_file:
+
+
+def run_prediction(uploads):
+    """Write the uploaded files to a temp folder, then predict on the .mhd file.
+
+    The .mhd header points to its .raw/.zraw data file by name, so both
+    must be saved in the same folder before SimpleITK can read the scan.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in uploads:
+            (Path(tmp) / f.name).write_bytes(f.getvalue())
+        mhd = next(f for f in uploads if f.name.lower().endswith(".mhd"))
+        return predict(Path(tmp) / mhd.name)
+
+
+uploads = st.file_uploader(
+    "Upload CT scan: the .mhd file and its .raw or .zraw data file",
+    type=["mhd", "raw", "zraw"],
+    accept_multiple_files=True,
+)
+has_mhd = any(f.name.lower().endswith(".mhd") for f in uploads)
+if has_mhd:
     try:
         with st.spinner("Processing CT volume..."):
-            prob, risk, volume, nodule_mask = predict(uploaded_file)
+            prob, risk, volume, nodule_mask = run_prediction(uploads)
         
         # Validate prediction output
         if volume is None or volume.size == 0:
